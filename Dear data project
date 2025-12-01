@@ -1,0 +1,516 @@
+// Dear Data Style: Monthly Supercar Sightings
+// Inspired by the flowing, networked style of Dear Data postcards
+
+// Monthly data for September, October, and November
+int[] september = {2, 3, 2, 0, 4, 0, 14};
+int[] october = {0, 1, 5, 1, 5, 0, 10};
+int[] november = {2, 0, 7, 0, 2, 0, 10}; 
+String[] carTypes = {"Ferrari", "Lamborghini", "Porsche", "McLaren", "Aston Martin", "Bugatti", "Other"};
+
+// Soft watercolor-like colors  
+color[] carColors = {
+  color(228, 87, 86),    // Soft red - Ferrari
+  color(255, 201, 71),   // Warm yellow - Lamborghini
+  color(144, 190, 109),  // Earth green - Porsche
+  color(247, 147, 86),   // Terracotta - McLaren
+  color(106, 166, 206),  // Sky blue - Aston Martin
+  color(170, 139, 188),  // Lavender - Bugatti
+  color(169, 169, 169)   // Warm gray - Other
+};
+
+// Store positions for each sighting
+ArrayList<Sighting> septemberSightings;
+ArrayList<Sighting> octoberSightings;
+ArrayList<Sighting> novemberSightings; 
+
+class Sighting {
+  float x, y;
+  int carType;
+  int day;
+  
+  Sighting(float x, float y, int carType, int day) {
+    this.x = x;
+    this.y = y;
+    this.carType = carType;
+    this.day = day;
+  }
+}
+
+void setup() {
+  size(1100, 1000);
+  smooth();
+  noLoop();
+  
+  generateSightings();
+}
+
+void draw() {
+  background(248, 245, 242); // Soft paper white
+  
+  // Postcard border
+  drawPostcardBorder();
+  
+  // Header
+  drawHeader();
+  
+  // Main visualisation with flowing connections
+  drawFlowingNetwork();
+  
+  // Legend with delicate styling
+  drawDelicateLegend();
+  
+  // Personal notes
+  drawNotes();
+  
+  // Paper texture
+  addTexture();
+}
+
+void generateSightings() {
+  septemberSightings = new ArrayList<Sighting>();
+  octoberSightings = new ArrayList<Sighting>();
+  novemberSightings = new ArrayList<Sighting>();
+  
+  // Define random placement areas for each month
+  // September: left third
+  // October: middle third
+  // November: right third
+  
+  // Generate September sightings with completely random positions
+  for (int carType = 0; carType < september.length; carType++) {
+    for (int i = 0; i < september[carType]; i++) {
+      // Random position in September's area (left third)
+      float x = random(100, 400);
+      float y = random(150, 450);
+      int day = int(random(1, 31)); // Random day of month
+      septemberSightings.add(new Sighting(x, y, carType, day));
+    }
+  }
+  
+  // Generate October sightings with random positions
+  for (int carType = 0; carType < october.length; carType++) {
+    for (int i = 0; i < october[carType]; i++) {
+      // Random position in October's area (middle third)
+      float x = random(400, 700);
+      float y = random(150, 450);
+      int day = int(random(1, 31));
+      octoberSightings.add(new Sighting(x, y, carType, day));
+    }
+  }
+  
+  // Generate November sightings with random positions
+  for (int carType = 0; carType < november.length; carType++) {
+    for (int i = 0; i < november[carType]; i++) {
+      // Random position in November's area (right third)
+      float x = random(700, 1000);
+      float y = random(150, 450);
+      int day = int(random(1, 31));
+      novemberSightings.add(new Sighting(x, y, carType, day));
+    }
+  }
+}
+
+void drawPostcardBorder() {
+  stroke(200, 190, 185);
+  strokeWeight(2);
+  noFill();
+  
+  // Hand-drawn wobbly border
+  beginShape();
+  for (float i = 0; i <= 1; i += 0.01) {
+    float x = lerp(25, width - 25, i);
+    float wobble = sin(i * 40) * 0.5 + random(-0.3, 0.3);
+    vertex(x + wobble, 25 + wobble);
+  }
+  for (float i = 0; i <= 1; i += 0.01) {
+    float y = lerp(25, height - 25, i);
+    float wobble = sin(i * 40) * 0.5 + random(-0.3, 0.3);
+    vertex(width - 25 + wobble, y + wobble);
+  }
+  for (float i = 1; i >= 0; i -= 0.01) {
+    float x = lerp(25, width - 25, i);
+    float wobble = sin(i * 40) * 0.5 + random(-0.3, 0.3);
+    vertex(x + wobble, height - 25 + wobble);
+  }
+  for (float i = 1; i >= 0; i -= 0.01) {
+    float y = lerp(25, height - 25, i);
+    float wobble = sin(i * 40) * 0.5 + random(-0.3, 0.3);
+    vertex(25 + wobble, y + wobble);
+  }
+  endShape(CLOSE);
+}
+
+void drawHeader() {
+  textAlign(CENTER);
+  fill(70, 60, 55);
+  textSize(26);
+  text("three months of automotive sightings", width/2, 70);
+  
+  textSize(12);
+  fill(120, 110, 105);
+  text("september, october & november 2024", width/2, 92);
+  
+  // Delicate decorative line
+  stroke(180, 170, 165);
+  strokeWeight(0.8);
+  for (int i = 0; i < 3; i++) {
+    drawWobblyLine(width/2 - 140, 100 + i, width/2 + 140, 100 + i);
+  }
+}
+
+void drawFlowingNetwork() {
+  // Draw large circular backgrounds for each month
+  drawMonthCircle(250, 300, "september", september);
+  drawMonthCircle(550, 300, "october", october);
+  drawMonthCircle(850, 300, "november", november); 
+  
+  // Draw connecting lines between related sightings
+  drawConnectionWeb();
+  
+  // Draw individual sightings as dots
+  drawSightingDots(septemberSightings);
+  drawSightingDots(octoberSightings);
+  drawSightingDots(novemberSightings); 
+  
+  // Draw lines between months showing car type flows
+  drawMonthConnections();
+}
+
+void drawMonthCircle(float x, float y, String monthName, int[] data) {
+  // Calculate total for size
+  int total = 0;
+  for (int val : data) total += val;
+  
+  // Large soft circle background
+  noStroke();
+  
+  // Multiple layers for watercolor effect
+  for (int i = 4; i > 0; i--) {
+    float size = 160 + i * 15;
+    fill(200, 190, 185, 15);
+    ellipse(x, y, size, size);
+  }
+  
+  // Month label
+  fill(70, 60, 55);
+  textSize(14);
+  textAlign(CENTER);
+  text(monthName, x, y - 100);
+  
+  // Total count
+  textSize(32);
+  fill(100, 90, 85);
+  text(total, x, y + 5);
+  
+  textSize(9);
+  fill(130, 120, 115);
+  text("sightings", x, y + 18);
+}
+
+void drawConnectionWeb() {
+  // Draw delicate lines connecting sightings within same month
+  
+  // September connections
+  for (int i = 0; i < septemberSightings.size(); i++) {
+    Sighting s1 = septemberSightings.get(i);
+    
+    for (int j = i + 1; j < septemberSightings.size(); j++) {
+      Sighting s2 = septemberSightings.get(j);
+      
+      float distance = dist(s1.x, s1.y, s2.x, s2.y);
+      
+      // Only connect nearby sightings (increased distance for random layout)
+      if (distance < 150 && random(1) > 0.7) {
+        stroke(carColors[s1.carType], 30);
+        strokeWeight(0.5);
+        drawWobblyLine(s1.x, s1.y, s2.x, s2.y);
+      }
+    }
+  }
+  
+  // October connections
+  for (int i = 0; i < octoberSightings.size(); i++) {
+    Sighting s1 = octoberSightings.get(i);
+    
+    for (int j = i + 1; j < octoberSightings.size(); j++) {
+      Sighting s2 = octoberSightings.get(j);
+      
+      float distance = dist(s1.x, s1.y, s2.x, s2.y);
+      
+      if (distance < 150 && random(1) > 0.7) {
+        stroke(carColors[s1.carType], 30);
+        strokeWeight(0.5);
+        drawWobblyLine(s1.x, s1.y, s2.x, s2.y);
+      }
+    }
+  }
+    
+  // November connections
+  for (int i = 0; i < novemberSightings.size(); i++) {
+    Sighting s1 = novemberSightings.get(i);
+    
+    for (int j = i + 1; j < novemberSightings.size(); j++) {
+      Sighting s2 = novemberSightings.get(j);
+      
+      float distance = dist(s1.x, s1.y, s2.x, s2.y);
+      
+      if (distance < 150 && random(1) > 0.7) {
+        stroke(carColors[s1.carType], 30);
+        strokeWeight(0.5);
+        drawWobblyLine(s1.x, s1.y, s2.x, s2.y);
+      }
+    }
+  }
+}
+
+void drawMonthConnections() {
+  // Draw flowing lines between months for same car types
+  for (int carType = 0; carType < carTypes.length; carType++) {
+    // September to October connections
+    if (september[carType] > 0 && october[carType] > 0) {
+      drawMonthConnection(septemberSightings, octoberSightings, carType, 250, 550);
+    }
+    
+    // October to November connections
+    if (october[carType] > 0 && november[carType] > 0) {
+      drawMonthConnection(octoberSightings, novemberSightings, carType, 550, 850);
+    }
+  }
+}
+
+void drawMonthConnection(ArrayList<Sighting> fromMonth, ArrayList<Sighting> toMonth, int carType, float fromX, float toX) {
+  // Find average positions for this car type in each month
+  float fromAvgX = 0, fromAvgY = 0, fromCount = 0;
+  float toAvgX = 0, toAvgY = 0, toCount = 0;
+  
+  for (Sighting s : fromMonth) {
+    if (s.carType == carType) {
+      fromAvgX += s.x;
+      fromAvgY += s.y;
+      fromCount++;
+    }
+  }
+  
+  for (Sighting s : toMonth) {
+    if (s.carType == carType) {
+      toAvgX += s.x;
+      toAvgY += s.y;
+      toCount++;
+    }
+  }
+  
+  if (fromCount > 0 && toCount > 0) {
+    fromAvgX /= fromCount;
+    fromAvgY /= fromCount;
+    toAvgX /= toCount;
+    toAvgY /= toCount;
+    
+    // Draw flowing bezier curve
+    stroke(carColors[carType], 40);
+    strokeWeight(1.5);
+    noFill();
+    
+    beginShape();
+    float steps = 50;
+    for (float t = 0; t <= 1; t += 1.0/steps) {
+      float x = bezierPoint(fromAvgX, fromAvgX + 80, toAvgX - 80, toAvgX, t);
+      float y = bezierPoint(fromAvgY, fromAvgY - 30, toAvgY - 30, toAvgY, t);
+      float wobble = sin(t * 10) * 2;
+      vertex(x + wobble + random(-0.5, 0.5), y + random(-0.5, 0.5));
+    }
+    endShape();
+  }
+}
+
+void drawSightingDots(ArrayList<Sighting> sightings) {
+  for (Sighting s : sightings) {
+    // Outer glow
+    noStroke();
+    fill(carColors[s.carType], 40);
+    ellipse(s.x, s.y, 16, 16);
+    
+    // Main dot with stroke
+    fill(carColors[s.carType], 180);
+    stroke(carColors[s.carType]);
+    strokeWeight(1.5);
+    ellipse(s.x, s.y, 10, 10);
+    
+    // Inner highlight dot
+    noStroke();
+    fill(255, 255, 255, 150);
+    ellipse(s.x - 1, s.y - 1, 3, 3);
+  }
+}
+
+void drawDelicateLegend() {
+  float legendX = 80;
+  float legendY = 540;
+  
+  // Soft background box
+  stroke(190, 180, 175);
+  strokeWeight(1);
+  fill(252, 250, 248);
+  drawWobblyRect(width/2, legendY + 80, width - 120, 140);
+  
+  // Legend title
+  fill(70, 60, 55);
+  textSize(12);
+  textAlign(CENTER);
+  text("key", width/2, legendY - 5);
+  
+  // Draw legend items horizontally
+  textAlign(CENTER);
+  textSize(9);
+  
+  float spacing = (width - 160) / carTypes.length;
+  
+  for (int i = 0; i < carTypes.length; i++) {
+    float x = legendX + i * spacing;
+    float y = legendY + 25;
+    
+    // Color dot
+    fill(carColors[i], 180);
+    stroke(carColors[i]);
+    strokeWeight(1.5);
+    ellipse(x, y, 10, 10);
+    
+    noStroke();
+    fill(carColors[i], 40);
+    ellipse(x, y, 16, 16);
+    
+    // Label
+    fill(80, 70, 65);
+    String label = carTypes[i].toLowerCase();
+    if (label.length() > 8) label = label.substring(0, 8);
+    text(label, x, y + 20);
+    
+    // Monthly counts
+    fill(120, 110, 105);
+    textSize(8);
+    text("s:" + september[i] + " o:" + october[i] + " n:" + november[i], x, y + 32);  
+    textSize(9);
+  }
+  
+  // Additional notes
+  textSize(8);
+  fill(110, 100, 95);
+  textAlign(CENTER);
+  text("dot size = sighting · lines = temporal proximity · curves = shared identity", width/2, legendY + 70);
+}
+
+void drawNotes() {
+  float notesY = 730;
+  
+  // Notes title
+  fill(70, 60, 55);
+  textSize(11);
+  textAlign(LEFT);
+  text("observations:", 80, notesY);
+  
+  // Three columns of notes
+  textSize(9);
+  fill(90, 80, 75);
+  
+  String[] leftNotes = {
+    "september: porsche dominated",
+    "the roads (14 sightings!)",
+    "ferrari appeared twice,",
+    "both on sunny weekends"
+  };
+  
+  String[] middleNotes = {
+    "october: no ferraris at all,",
+    "perhaps weather kept them",
+    "garaged? aston martins",
+    "emerged instead"
+  };
+  
+  String[] rightNotes = {
+    "november: porsche surge",
+    "continued with 7 sightings,",
+    "ferraris returned! two",
+    "spotted near the marina"
+  };
+  
+  for (int i = 0; i < leftNotes.length; i++) {
+    text(leftNotes[i], 80, notesY + 20 + i * 13);
+  }
+  
+  for (int i = 0; i < middleNotes.length; i++) {
+    text(middleNotes[i], 360, notesY + 20 + i * 13);
+  }
+  
+  for (int i = 0; i < rightNotes.length; i++) {
+    text(rightNotes[i], 640, notesY + 20 + i * 13);
+  }
+  
+  // Bottom note
+  textSize(8);
+  fill(120, 110, 105);
+  textAlign(CENTER);
+  text("each dot tells a story of serendipity and wonder", width/2, notesY + 100);
+  text("sept 22 - nov 30, 2025", width/2, notesY + 112);
+  
+  // Signature line
+  stroke(180, 170, 165);
+  strokeWeight(0.5);
+  drawWobblyLine(width/2 - 80, notesY + 125, width/2 + 80, notesY + 125);
+}
+
+void drawWobblyLine(float x1, float y1, float x2, float y2) {
+  float steps = 30;
+  beginShape();
+  for (float i = 0; i <= steps; i++) {
+    float t = i / steps;
+    float x = lerp(x1, x2, t) + random(-0.5, 0.5);
+    float y = lerp(y1, y2, t) + random(-0.5, 0.5);
+    vertex(x, y);
+  }
+  endShape();
+}
+
+void drawWobblyRect(float cx, float cy, float w, float h) {
+  beginShape();
+  for (float i = 0; i <= 1; i += 0.02) {
+    float x = lerp(cx - w/2, cx + w/2, i) + random(-0.5, 0.5);
+    vertex(x, cy - h/2 + random(-0.5, 0.5));
+  }
+  for (float i = 0; i <= 1; i += 0.02) {
+    float y = lerp(cy - h/2, cy + h/2, i) + random(-0.5, 0.5);
+    vertex(cx + w/2 + random(-0.5, 0.5), y);
+  }
+  for (float i = 1; i >= 0; i -= 0.02) {
+    float x = lerp(cx - w/2, cx + w/2, i) + random(-0.5, 0.5);
+    vertex(x, cy + h/2 + random(-0.5, 0.5));
+  }
+  for (float i = 1; i >= 0; i -= 0.02) {
+    float y = lerp(cy - h/2, cy + h/2, i) + random(-0.5, 0.5);
+    vertex(cx - w/2 + random(-0.5, 0.5), y);
+  }
+  endShape(CLOSE);
+}
+
+void addTexture() {
+  // Subtle paper grain
+  for (int i = 0; i < 1500; i++) {
+    float x = random(width);
+    float y = random(height);
+    stroke(210, 200, 195, random(5, 20));
+    strokeWeight(random(0.3, 0.8));
+    point(x, y);
+  }
+  
+  // Very subtle aged spots
+  for (int i = 0; i < 30; i++) {
+    float x = random(width);
+    float y = random(height);
+    fill(230, 220, 215, random(10, 25));
+    noStroke();
+    ellipse(x, y, random(2, 4), random(2, 4));
+  }
+}
+
+void mousePressed() {
+  generateSightings();
+  redraw();
+}
